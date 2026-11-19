@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REsimpli Black Friday popup and nav banner (existing customers)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Tokens
+   ============================================================ */
+:root {
+  --bf-teal: #008088;
+  --bf-teal-dark: #006269;
+  --bf-teal-tint: #F1F8F8;
+  --bf-coral: #CD4D50;
+  --bf-coral-dark: #B94346;
+  --bf-ink: #0B1F21;
+  --bf-ink-soft: #3D5052;
+  --bf-mist: #B9D6D8;
+  --bf-white: #FFFFFF;
+  --bf-font: Gilroy, Outfit, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ============================================================
+   Demo app shell (reference only, not part of the deliverable)
+   ============================================================ */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: #F3F5F5; color: var(--bf-ink); font-family: var(--bf-font); }
+button { font: inherit; cursor: pointer; }
+
+.app { display: flex; min-height: 100%; }
+.app-side { flex: none; width: 72px; background: #fff; border-right: 1px solid #E3E8E8; display: flex; flex-direction: column; align-items: center; gap: 30px; padding: 22px 0; }
+.app-side i { width: 22px; height: 22px; border: 2px solid #1E3A3C; border-radius: 7px; }
+.app-side i:nth-of-type(even) { border-radius: 50%; }
+.app-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.app-nav { display: flex; align-items: center; gap: 16px; height: 72px; padding: 0 32px; }
+.app-crumb { font-size: 19px; font-weight: 600; white-space: nowrap; color: #1F5D5D; }
+.app-crumb span { color: #5F7274; }
+.app-search { flex: 1 1 0; min-width: 0; max-width: 480px; height: 44px; margin-left: 24px; border: 1px solid #E3E8E8; border-radius: 999px; background: #fff; display: flex; align-items: center; padding: 0 18px; color: #5F7274; font-size: 16px; white-space: nowrap; overflow: hidden; }
+.app-spacer { flex: 1 1 0; }
+.app-pill { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 999px; background: #fff; color: #1F5D5D; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.app-dot { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #fff; }
+.app-dot.is-avatar { background: #C9D2D3; }
+.app-card { margin: 8px 32px 0; background: #FAFBFB; border-radius: 22px; padding: 28px 32px; display: flex; align-items: center; gap: 16px; font-size: 26px; font-weight: 600; }
+.app-card::before { content: ""; width: 40px; height: 40px; border-radius: 9px; background: #8DBB6E; }
+.app-table { margin: 16px 32px 0; flex: 1 1 0; background: #fff; border-radius: 22px 22px 0 0; padding: 48px 32px; text-align: center; color: #5F7274; }
+
+@media (max-width: 760px) {
+  .app-side, .app-search, .app-pill, .app-dot:not(.is-avatar), .app-crumb span { display: none; }
+  .app-nav { height: 64px; padding: 0 12px; gap: 10px; background: #fff; border-bottom: 1px solid #E3E8E8; }
+  .app-card, .app-table { margin-left: 16px; margin-right: 16px; }
+  .app-dot.is-avatar { width: 36px; height: 36px; }
+  .app-card { padding: 18px; font-size: 20px; border-radius: 18px; }
+  .app-table { border-radius: 18px; flex: none; padding: 28px 18px; }
+}
+
+/* ============================================================
+   1. Nav bar banner
+   ============================================================ */
+.bf-banner {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 44px; padding: 0 20px; border: 0; border-radius: 999px;
+  background: var(--bf-coral); color: var(--bf-white);
+  font-family: var(--bf-font); font-size: 16px; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(205,77,80,.35);
+  transition: background .15s ease;
+}
+.bf-banner:hover { background: var(--bf-coral-dark); }
+.bf-banner svg { flex: none; }
+.bf-banner__time { font-variant-numeric: tabular-nums; }
+.bf-banner__label--short { display: none; }
+
+@media (max-width: 760px) {
+  .bf-banner { gap: 6px; padding: 0 14px; font-size: 14px; box-shadow: none; min-width: 0; }
+  .bf-banner__label--long, .bf-banner__secs { display: none; }
+  .bf-banner__label--short { display: inline; }
+}
+
+/* ============================================================
+   2. Popup
+   ============================================================ */
+.bf-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; overflow-y: auto;
+  background: rgba(11,31,33,.66);
+  font-family: var(--bf-font); color: var(--bf-ink);
+}
+.bf-overlay[hidden] { display: none; }
+
+.bf-modal {
+  position: relative; display: flex; width: 100%; max-width: 880px; margin: auto;
+  background: var(--bf-white); border-radius: 24px; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,.45);
+  animation: bf-in .28s ease-out;
+}
+@keyframes bf-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .bf-modal { animation: none; } }
+
+/* Offer panel */
+.bf-offer {
+  position: relative; flex: 0 0 390px; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+  padding: 40px; background: var(--bf-ink); color: var(--bf-white);
+}
+.bf-offer::before, .bf-offer::after {
+  content: ""; position: absolute; border-radius: 50%;
+  border: 1px solid rgba(0,128,136,.55);
+  width: 440px; height: 440px; right: -220px; bottom: -200px;
+}
+.bf-offer::after { width: 300px; height: 300px; right: -150px; bottom: -130px; border-color: rgba(0,128,136,.35); }
+.bf-tag { position: relative; align-self: flex-start; padding: 8px 14px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: .14em; }
+.bf-tag__dates { display: none; }
+.bf-deal { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.bf-deal__big { font-size: 136px; font-weight: 800; line-height: .9; letter-spacing: -.03em; color: var(--bf-coral); }
+.bf-deal__word { font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: .02em; }
+.bf-deal__sub { margin-top: 8px; font-size: 19px; font-weight: 500; color: var(--bf-mist); }
+.bf-deal--free .bf-deal__big { font-size: 128px; letter-spacing: -.02em; order: 2; }
+.bf-deal--free .bf-deal__word { order: 1; }
+.bf-deal--free .bf-deal__sub { order: 3; }
+.bf-dates { position: relative; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+
+/* Detail panel */
+.bf-body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; padding: 40px; }
+.bf-eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--bf-teal); }
+.bf-title { margin: 10px 36px 10px 0; font-size: 36px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
+.bf-text { margin: 0; font-size: 17px; line-height: 1.45; color: var(--bf-ink-soft); }
+
+
+.bf-timer__label { margin-bottom: 8px; font-size: 13px; font-weight: 600; letter-spacing: .08em; color: var(--bf-ink-soft); }
+.bf-timer__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.bf-timer__cell { padding: 12px 0 10px; border-radius: 14px; background: var(--bf-ink); color: var(--bf-white); text-align: center; }
+.bf-timer__num { display: block; font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.bf-timer__unit { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; letter-spacing: .08em; color: var(--bf-mist); }
+
+.bf-cta {
+  display: flex; align-items: center; justify-content: center; text-decoration: none;
+  height: 58px; border: 0; border-radius: 999px;
+  background: var(--bf-coral); color: var(--bf-white);
+  font-size: 20px; font-weight: 700;
+  box-shadow: 0 10px 24px rgba(205,77,80,.35);
+  transition: background .15s ease, transform .15s ease;
+}
+.bf-cta:hover { background: var(--bf-coral-dark); transform: translateY(-1px); }
+.bf-terms { margin: 0; font-size: 13px; line-height: 1.45; color: var(--bf-ink-soft); text-align: center; }
+
+.bf-close { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #EEF2F2; color: var(--bf-ink); display: flex; align-items: center; justify-content: center; }
+.bf-close:hover { background: #E0E7E7; }
+
+.bf-banner:focus-visible, .bf-cta:focus-visible, .bf-close:focus-visible { outline: 3px solid var(--bf-teal); outline-offset: 3px; }
+
+/* Mobile popup */
+@media (max-width: 760px) {
+  .bf-modal { flex-direction: column; max-width: 420px; border-radius: 22px; }
+  .bf-offer { flex: none; gap: 18px; padding: 22px 22px 24px; }
+  .bf-offer::before { width: 300px; height: 300px; right: -150px; bottom: -170px; }
+  .bf-offer::after, .bf-dates { display: none; }
+  .bf-tag { font-size: 12px; padding: 7px 12px; }
+  .bf-tag__dates { display: inline; }
+  .bf-deal__brand { display: none; }
+  .bf-deal--free .bf-deal__big { font-size: 88px; }
+  .bf-deal--free .bf-deal__word { font-size: 28px; }
+  .bf-deal--free .bf-deal__sub { font-size: 15px; margin-top: 4px; }
+  .bf-body { gap: 16px; padding: 22px; }
+  .bf-eyebrow { display: none; }
+  .bf-title { margin: 0 0 8px; font-size: 26px; line-height: 1.12; }
+  .bf-text { font-size: 15px; }
+  .bf-timer__label { font-size: 12px; }
+  .bf-timer__grid { gap: 8px; }
+  .bf-timer__cell { padding: 10px 0 8px; border-radius: 12px; }
+  .bf-timer__num { font-size: 24px; }
+  .bf-timer__unit { margin-top: 5px; letter-spacing: .06em; }
+  .bf-cta { height: 56px; font-size: 19px; }
+  .bf-terms { font-size: 12px; }
+  .bf-close { top: 10px; right: 10px; background: rgba(255,255,255,.14); color: var(--bf-white); }
+  .bf-close:hover { background: rgba(255,255,255,.24); }
+}
+@media (max-width: 380px) {
+  .bf-banner svg, .bf-banner__mins { display: none; }
+  .bf-modal .bf-tag__dates { display: none; }
+  .bf-modal .bf-deal--free .bf-deal__big { font-size: 76px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= Demo app shell (reference only) ================= -->
+<div class="app">
+  <aside class="app-side" aria-hidden="true">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#008088" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M7 13h13"/><path d="M7 17h13"/><path d="M7 21h13"/></svg>
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </aside>
+  <div class="app-main">
+    <header class="app-nav">
+      <div class="app-crumb">Leads <span>/ All Leads</span></div>
+      <div class="app-search">Search your REsimpli account</div>
+      <div class="app-spacer"></div>
+
+      <!-- ============ 1. NAV BAR BANNER ============ -->
+      <button type="button" class="bf-banner" data-bf-open>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9z"/><path d="M19 3v4"/><path d="M17 5h4"/></svg>
+        <span><span class="bf-banner__label--long">Claim 1 free month</span><span class="bf-banner__label--short">1 month free</span></span>
+        <span class="bf-banner__time"><span data-bf="d">0</span>d <span data-bf="h">00</span>h<span class="bf-banner__mins"> <span data-bf="m">00</span>m</span><span class="bf-banner__secs"> <span data-bf="s">00</span>s</span></span>
+      </button>
+      <!-- ============ /NAV BAR BANNER ============ -->
+
+      <div class="app-pill">Actions</div>
+      <div class="app-dot" aria-hidden="true"></div>
+      <div class="app-dot" aria-hidden="true"></div>
+      <div class="app-dot is-avatar" aria-hidden="true"></div>
+    </header>
+    <div class="app-card">All Leads (0)</div>
+    <div class="app-table">No record found</div>
+  </div>
+</div>
+
+<!-- ================= 2. POPUP ================= -->
+<div class="bf-overlay" id="bf-overlay">
+  <div class="bf-modal" role="dialog" aria-modal="true" aria-labelledby="bf-title">
+
+    <div class="bf-offer">
+      <div class="bf-tag">BLACK FRIDAY<span class="bf-tag__dates"> · NOV 25–30</span></div>
+
+      <div class="bf-deal bf-deal--free">
+        <div class="bf-deal__big">FREE</div>
+        <div class="bf-deal__word">1 MONTH</div>
+        <div class="bf-deal__sub">when you upgrade to Unlimited</div>
+      </div>
+
+      <div class="bf-dates">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/></svg>
+        <span>November 25–30, 2026</span>
+      </div>
+    </div>
+
+    <div class="bf-body">
+      <div>
+        <div class="bf-eyebrow">A THANK-YOU TO OUR CUSTOMERS</div>
+        <h2 class="bf-title" id="bf-title">
+          <span>Your next month is on us.</span>
+        </h2>
+        <p class="bf-text">Thanks for running your business on REsimpli. Upgrade to any Unlimited plan this Black Friday and get one month free.</p>
+      </div>
+
+      <div class="bf-timer">
+        <div class="bf-timer__label">OFFER ENDS IN</div>
+        <div class="bf-timer__grid" role="timer">
+          <div class="bf-timer__cell"><span class="bf-timer__num" data-bf="d">0</span><span class="bf-timer__unit">DAYS</span></div>
+          <div class="bf-timer__cell"><span class="bf-timer__num" data-bf="h">00</span><span class="bf-timer__unit">HOURS</span></div>
+          <div class="bf-timer__cell"><span class="bf-timer__num" data-bf="m">00</span><span class="bf-timer__unit">MINS</span></div>
+          <div class="bf-timer__cell"><span class="bf-timer__num" data-bf="s">00</span><span class="bf-timer__unit">SECS</span></div>
+        </div>
+      </div>
+
+      <a class="bf-cta" href="https://dashboard.resimpli.com/credits-billing/change-plan">Claim My Free Month</a>
+
+      <p class="bf-terms">Valid November 25–30, 2026. Customers on legacy plans must upgrade to an Unlimited plan to qualify.</p>
+    </div>
+
+    <button type="button" class="bf-close" aria-label="Close" data-bf-close>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+    </button>
+  </div>
+</div>
+<!-- ================= /POPUP ================= -->
+
+<script>
+(function () {
+  var overlay = document.getElementById('bf-overlay');
+
+  // Offer window: Nov 25, 2026 12:00:00 AM to Nov 30, 2026 11:59:59 PM Eastern (UTC-5).
+  // The counter only runs inside this window, so it starts at 5d 23h 59m 59s.
+  var OFFER_START = Date.UTC(2026, 10, 25, 5, 0, 0);
+  var OFFER_END = Date.UTC(2026, 11, 1, 4, 59, 59);
+  // PREVIEW = true: before Nov 25, the page behaves as if the offer started when it loaded.
+  // PREVIEW = false (production): banner and popup stay hidden until OFFER_START.
+  var PREVIEW = true;
+  var loadedAt = Date.now();
+  var started = false;
+  function offerNow() {
+    var n = Date.now();
+    return (PREVIEW && n < OFFER_START) ? OFFER_START + (n - loadedAt) : n;
+  }
+  function setVisible(show) {
+    overlay.hidden = !show;
+    document.querySelectorAll('.bf-banner').forEach(function (b) { b.hidden = !show; });
+  }
+
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+
+  function tick() {
+    var now = offerNow();
+    if (now < OFFER_START) { setVisible(false); return; }
+    if (!started) { started = true; setVisible(true); }
+    var left = Math.max(0, Math.floor((OFFER_END - now) / 1000));
+    var vals = {
+      d: String(Math.floor(left / 86400)),
+      h: pad(Math.floor(left / 3600) % 24),
+      m: pad(Math.floor(left / 60) % 60),
+      s: pad(left % 60)
+    };
+    document.querySelectorAll('[data-bf]').forEach(function (el) {
+      el.textContent = vals[el.getAttribute('data-bf')];
+    });
+    if (left === 0) {
+      clearInterval(timer);
+      setVisible(false);
+    }
+  }
+  var timer = setInterval(tick, 1000);
+  tick();
+
+  function openPopup() { overlay.hidden = false; overlay.querySelector('.bf-close').focus(); }
+  function closePopup() { overlay.hidden = true; }
+
+  document.querySelectorAll('[data-bf-open]').forEach(function (b) { b.addEventListener('click', openPopup); });
+  document.querySelectorAll('[data-bf-close]').forEach(function (b) { b.addEventListener('click', closePopup); });
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closePopup(); });
+  overlay.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePopup(); });
+
+})();
+</script>
+</body>
+</html>
